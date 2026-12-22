@@ -13,14 +13,13 @@
       perSystem =
         { pkgs, ... }:
         let
-          jdk = pkgs."jdk21";
+          jdk = pkgs."jdk25";
         in
         {
           devShells.default = pkgs.mkShellNoCC {
             packages = [
               jdk
               (pkgs.maven.override { jdk_headless = jdk; })
-              (pkgs.gradle.override { java = jdk; })
             ];
             # Nix sets SOURCE_DATE_EPOCH to 1980-01-01 by default, which is rejected
             # by maven-javadoc-plugin >= 3.12 when building the javadoc archive.
