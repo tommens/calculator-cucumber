@@ -1,28 +1,40 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
+# Dependabot version updates configuration.
 # Please see the documentation for all configuration options:
-# https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
+# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+#
+# Updates are grouped to reduce the number of pull requests:
+#  - Maven: one PR for all minor/patch updates, and one PR for all major updates
+#    (kept separate because major updates, e.g. JUnit 5 -> 6, may require code changes)
+#  - GitHub Actions: one PR for all updates
 
 version: 2
 updates:
 
   # Maintain dependencies for Maven
-  - package-ecosystem: "maven" # See documentation for possible values
-    directory: "/" # Location of package manifests
+  - package-ecosystem: "maven"
+    directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     commit-message:
       # Prefix all commit messages with "maven: "
       prefix: "maven"
-    # Allow up to 10 open pull requests for maven dependencies (default is 5)
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 5
+    groups:
+      maven-minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+      maven-major:
+        patterns: ["*"]
+        update-types: ["major"]
 
-      
   # Maintain dependencies for GitHub Actions
   - package-ecosystem: "github-actions"
-    # Workflow files stored in the default location of `.github/workflows`
     directory: "/"
     schedule:
-      interval: "weekly"
-    # Allow up to 10 open pull requests for GHA dependencies (default is 5)
-    open-pull-requests-limit: 10
+      interval: "monthly"
+    commit-message:
+      prefix: "github-actions"
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns: ["*"]
