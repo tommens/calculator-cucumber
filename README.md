@@ -64,42 +64,31 @@ without affecting your other projects.
    `experimental-features = nix-command flakes`
 3. Go to the project root folder
 4. Run `nix develop` to enter the development environment
-5. Once you are done, you can exit the environment by running `exit`
+5. Run the `mvn` commands of the next section in this environment
+6. Once you are done, you can exit the environment by running `exit`
 
 ### Installation and testing instructions
 
-- Upon first use of the code in this repository, you will need to run "mvn clean
-  install" to ensure that all required project dependencies and Maven plugins
-  (e.g. JUnit, Cucumber and JaCoCo) will be downloaded and installed locally.
-  Note that Maven does not install Java itself: a suitable version of Java must
+- `mvn clean install` ensures that all required project dependencies (e.g.
+  JUnit, Cucumber, JaCoCo) will be downloaded and installed locally. Note that Maven does not install Java itself: a suitable version of Java must
   already be installed (see the prerequisites above).
-- Assuming you have a sufficiently recent version of Maven installed (the
-  required versions are specified as properties in the POM file), you can
-  compile the source code using "mvn compile"
-- Once the code is compiled, you can execute the main class of the Java code
-  using "mvn exec:java"
-- The tests and BDD scenarios are executable with Maven using "mvn test"
-- Note that the tests are also executed when you do a "mvn install". It is
-  possible to skip those tests by providing an extra parameter. For details of
-  more advanced uses of Maven, please refer to its official documentation
-  https://maven.apache.org/guides/.
-
-### Test reports, test coverage and JavaDoc
-
-- In addition to testing the code, "mvn test" will also generate a test coverage
+- `mvn compile` will compile the code (the
+  required versions are specified as properties in the POM file)
+- `mvn test-compile` will compile the code and unit tests
+- `mvn test` to execute the tests and BDD scenarios. This will also generate a test coverage
   report (in HTML format) using JaCoCo. This test coverage is generated in
-  target/site/jacoco.
-- When packaging the code using "mvn package" the JavaDoc code documentation
-  will be generated and stored in target/reports/apidocs.
-- The results of the Cucumber BDD scenarios are published online as a
+  `target/site/jacoco`. The results of the Cucumber BDD scenarios are published online as a
   [Cucumber Report](https://reports.cucumber.io/) each time the tests are run
   (locally as well as in the GitHub Actions workflows). This is enabled by the
   setting `cucumber.publish.enabled=true` in
   src/test/resources/junit-platform.properties. A link to the report is printed
-  in the test output. Be aware that this report is publicly accessible to
+  in the test output. This report is publicly accessible to
   anyone who has the link, and is automatically deleted after 24 hours. To run
   the tests without publishing the report, use
-  "mvn test -Dcucumber.publish.enabled=false".
+  `mvn test -Dcucumber.publish.enabled=false`.
+- `mvn package` to package the code, the JavaDoc code documentation
+  will be generated and stored in target/reports/apidocs.
+- `mvn exec:java` to execute the main class of the Java code
 
 ## Built With
 
