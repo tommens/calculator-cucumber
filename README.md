@@ -69,26 +69,29 @@ without affecting your other projects.
 
 ### Installation and testing instructions
 
-- `mvn clean install` ensures that all required project dependencies (e.g.
-  JUnit, Cucumber, JaCoCo) will be downloaded and installed locally. Note that Maven does not install Java itself: a suitable version of Java must
-  already be installed (see the prerequisites above).
-- `mvn compile` will compile the code (the
-  required versions are specified as properties in the POM file)
-- `mvn test-compile` will compile the code and unit tests
-- `mvn test` to execute the tests and BDD scenarios. This will also generate a test coverage
-  report (in HTML format) using JaCoCo. This test coverage is generated in
-  `target/site/jacoco`. The results of the Cucumber BDD scenarios are published online as a
+- `mvn clean install` downloads and installs locally all required project
+  dependencies and Maven plugins (e.g. JUnit, Cucumber, JaCoCo). Note that Maven
+  does not install Java itself: a suitable version of Java must already be
+  installed (see the prerequisites above).
+- `mvn compile` compiles the source code.
+- `mvn test-compile` compiles the source code and the unit tests.
+- `mvn test` executes the tests and BDD scenarios. This also generates a test
+  coverage report (in HTML format) using JaCoCo in `target/site/jacoco`.
+  The results of the Cucumber BDD scenarios are published online as a
   [Cucumber Report](https://reports.cucumber.io/) each time the tests are run
   (locally as well as in the GitHub Actions workflows). This is enabled by the
   setting `cucumber.publish.enabled=true` in
-  src/test/resources/junit-platform.properties. A link to the report is printed
-  in the test output. This report is publicly accessible to
-  anyone who has the link, and is automatically deleted after 24 hours. To run
-  the tests without publishing the report, use
-  `mvn test -Dcucumber.publish.enabled=false`.
-- `mvn package` to package the code, the JavaDoc code documentation
-  will be generated and stored in target/reports/apidocs.
-- `mvn exec:java` to execute the main class of the Java code
+  `src/test/resources/junit-platform.properties`. A link to the report is
+  printed in the test output. This report is publicly accessible to anyone who
+  has the link, and is automatically deleted after 24 hours. To run the tests
+  without publishing the report, use `mvn test -Dcucumber.publish.enabled=false`.
+- `mvn package` packages the code and generates the JavaDoc code documentation
+  in `target/reports/apidocs`.
+- `mvn exec:java` executes the main class of the Java code.
+
+Note that `mvn package` and `mvn install` also execute the tests. They can be
+skipped with `-DskipTests`. For more advanced uses of Maven, please refer to its
+official documentation https://maven.apache.org/guides/.
 
 ## Built With
 
