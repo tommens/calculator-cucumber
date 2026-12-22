@@ -1,0 +1,80 @@
+# Build and test the project inside the Nix development environment defined in flake.nix,
+# exactly as it is done locally with "nix develop".
+#
+# Contrary to maven.yml (which uses the Java and Maven versions installed by setup-java),
+# this workflow uses the exact versions of Java and Maven pinned in flake.lock.
+# This ensures reproducibility between local development and CI,
+# and verifies that the Nix development environment itself keeps working.
+
+name: Java CI with Nix
+
+# workflow is not run for changes that only affect documentation
+on:
+  push:
+    branches: [ master ]
+    paths-ignore:
+      - '**.md'
+      - 'doc/**'
+  pull_request:
+    branches: [ master ]
+    paths-ignore:
+      - '**.md'
+      - 'doc/**'
+  # allows running the workflow manually from the Actions tab (or with "gh workflow run")
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# cancel outdated runs when new commits are pushed to a pull request
+# (runs on master are never cancelled, so that every commit on master is fully checked)
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: compiling and testing in the Nix development environment
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+    - name: Harden Runner
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+      with:
+        egress-policy: audit
+
+    - name: Checkout repository
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: Install Nix (with flakes enabled)
+      uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      with:
+        # avoids GitHub API rate limits when Nix fetches the flake inputs
+        github_access_token: ${{ secrets.GITHUB_TOKEN }}
+
+    # The Maven dependencies are not part of the Nix environment, so they are cached separately
+    # (setup-java takes care of this in maven.yml, but it is not used here)
+    - name: Cache Maven dependencies
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.m2/repository
+        key: maven-nix-${{ runner.os }}-${{ hashFiles('pom.xml') }}
+        restore-keys: |
+          maven-nix-${{ runner.os }}-
+
+    - name: Show the Java and Maven versions of the Nix environment
+      run: nix develop --command sh -c 'java -version && mvn -v'
+
+    # As in maven.yml, compilation and testing are separate steps, so that it is immediately
+    # visible whether a failure is a compilation error or a failing test.
+    - name: Compile main and test code with Maven
+      run: nix develop --command mvn -B test-compile
+
+    - name: Run tests with Maven
+      run: nix develop --command mvn -B test
+
+    # Also verify packaging, including the JavaDoc generation
+    # (the tests have already been run in the previous step, so they are skipped here)
+    - name: Package the code and generate the JavaDoc
+      run: nix develop --command mvn -B package -DskipTests
