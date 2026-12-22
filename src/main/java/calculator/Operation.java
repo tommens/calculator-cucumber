@@ -94,13 +94,14 @@ public abstract class Operation implements Expression
 
 	/**
 	 * Accept method to implement the visitor design pattern to traverse arithmetic expressions.
-	 * Each operation will delegate the visitor to each of its arguments expressions,
-	 * and will then pass itself to the visitor object to get processed by the visitor object.
+	 * The operation simply passes itself to the visitor object to get processed.
+	 * It does not traverse its argument expressions itself: each concrete visitor
+	 * is responsible for visiting the arguments of the operation (if needed),
+	 * and for deciding in which order to do so (e.g. prefix, infix or postfix).
 	 *
 	 * @param v	The visitor object
 	 */
   public void accept(Visitor v) {
-  	for(Expression a:args) { a.accept(v); }
   	v.visit(this);
   }
 
