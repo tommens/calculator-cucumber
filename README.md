@@ -81,31 +81,21 @@ your local machine, in total isolation from your current system packages.
 1. Install Nix package manager: `curl -L https://nixos.org/nix/install | sh`
 2. Go to the project root folder
 3. Run `nix develop` to enter the development environment
-4. Once you are done, you can exit the environment by running `exit`
+4. Run the `mvn` commands of the next section in this environment
+5. Once you are done, you can exit the environment by running `exit`
 
 ### Installation and testing instructions
 
-- Upon first use of the code in this repository, you will need to run "mvn clean
-  install" to ensure that all required project dependencies (e.g. for Java,
+- `mvn clean install` ensures that all required project dependencies (e.g. for Java,
   JUnit, Cucumber, and Maven) will be downloaded and installed locally.
-- Assuming you have a sufficiently recent version of Maven installed (the
-  required versions are specified as properties in the POM file), you can
-  compile the source code using "mvn compile"
-- Once the code is compiled, you can execute the main class of the Java code
-  using "mvn exec:java"
-- The tests and BDD scenarios are executable with Maven using "mvn test"
-- Note that the tests are also executed when you do a "mvn install". It is
-  possible to skip those tests by providing an extra parameter. For details of
-  more advanced uses of Maven, please refer to its official documentation
-  https://maven.apache.org/guides/.
-
-### Test coverage and JavaDoc reporting
-
-- In addition to testing the code, "mvn test" will also generate a test coverage
+- `mvn test-compile` while compile the code and unit tests (the
+  required versions are specified as properties in the POM file)
+- `mvn package` to package the code, the JavaDoc code documentation
+  will be generated and stored in target/site/apidocs.
+- `mvn test` to execute the tests and BDD scenarios. This will also generate a test coverage
   report (in HTML format) using JaCoCo. This test coverage is generated in
   target/site/jacoco.
-- When packaging the code using "mvn package" the JavaDoc code documentation
-  will be generated and stored in target/site/apidocs.
+- `mvn exec:java` to execute the main class of the Java code
 
 ## Built With
 
