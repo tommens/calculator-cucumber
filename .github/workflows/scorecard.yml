@@ -11,6 +11,8 @@ on:
   # https://github.com/ossf/scorecard/blob/main/docs/checks.md#maintained
   schedule:
     - cron: '24 18 * * 3'
+  # allows running the workflow manually from the Actions tab (or with "gh workflow run")
+  workflow_dispatch:
 
 # Declare default permissions as read only.
 permissions: read-all
