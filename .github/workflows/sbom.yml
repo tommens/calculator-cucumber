@@ -6,15 +6,21 @@ permissions:
   
 # Only generate the SBOM for the code on the master branch
 # (vulnerable dependencies in pull requests are already checked by dependency-review.yml)
+# workflow is not run for changes that only affect documentation
 on:
   push:
     branches: [ master ]
+    paths-ignore:
+      - '**.md'
+      - 'doc/**'
 
 jobs:
 
   gen-sbom:
 
     runs-on: ubuntu-latest
+
+    timeout-minutes: 10
 
     steps:
     - id: checkout
