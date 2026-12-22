@@ -23,6 +23,8 @@ jobs:
       # need write permissions for publishing the test report
       checks: write
       contents: write
+      # needed for commenting on the PR with the coverage percentages
+      pull-requests: write
       
     steps:
     - name: Harden Runner
@@ -98,14 +100,16 @@ jobs:
         path: target/site/jacoco/
         
     - name: Comment on PR with coverage percentages
-      if: ${{ github.event_name == 'pull_request' }}
+      # Skipped for PRs from Dependabot or from forks, since they only get a read-only token.
+      # The comment is updated in place on each new push, instead of adding a new comment every time.
+      if: ${{ github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository }}
       run: |
         REPORT=$(<.github/badges/coverage-summary.json)
         COVERAGE=$(jq -r '.coverage' <<< "$REPORT")%
         BRANCHES=$(jq -r '.branches' <<< "$REPORT")%
         NEWLINE=$'\n'
         BODY="## Test Coverage Summary ${NEWLINE}* __Coverage:__ ${COVERAGE}${NEWLINE}* __Branches:__ ${BRANCHES}"
-        gh pr comment ${{github.event.pull_request.number}} -b "${BODY}"
+        gh pr comment ${{github.event.pull_request.number}} --edit-last --create-if-none -b "${BODY}"
       continue-on-error: true
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

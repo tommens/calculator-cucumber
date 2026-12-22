@@ -4,10 +4,10 @@ permissions:
   # set default workflow permissions to read-only for security reasons
   contents: read
   
+# Only generate the SBOM for the code on the master branch
+# (vulnerable dependencies in pull requests are already checked by dependency-review.yml)
 on:
   push:
-    branches: [ "main" ]
-  pull_request:
     branches: [ master ]
 
 jobs:

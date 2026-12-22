@@ -1,18 +1,21 @@
-on: [pull_request]
+name: Welcome comment on new issues
+
+# Post a single comment when a new issue is opened
+on:
+  issues:
+    types: [opened]
 
 permissions:
-  pull-requests: write
+  issues: write
 
 jobs:
   comment:
-    # Dependabot PRs only get a read-only token, so commenting would fail
-    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            github.rest.issues.createComment({
+            await github.rest.issues.createComment({
               issue_number: context.issue.number,
               owner: context.repo.owner,
               repo: context.repo.repo,
